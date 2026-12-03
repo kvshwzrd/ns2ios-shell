@@ -235,7 +235,7 @@ jobs:
           src=fork
           if [ "$source" = upstream ]; then
             echo "::group::fetch upstream"
-            git clone --depth 1 https://github.com/seedds/nxnative.git up
+            git clone --filter=blob:none https://github.com/seedds/nxnative.git up && git -C up checkout --quiet ad7af9c
             UP=$(git -C up rev-parse HEAD)
             echo "upstream commit $UP"
             # Apply this fork onto the upstream tree. Files this fork adds are copied; files it modifies are patched, so an
@@ -372,6 +372,7 @@ jobs:
           set -euo pipefail
           # xcodegen builds the project; fontTools is what make_ext_font.py draws the button-icon font with
           brew install xcodegen
+          if [ "$(xcrun --sdk iphoneos --show-sdk-version | cut -d. -f1)" -lt 26 ]; then x=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1); test -n "$x" || { echo "::error::no Xcode 26 on this runner"; exit 1; }; sudo xcode-select -s "$x"; fi; xcrun --sdk iphoneos --show-sdk-version
           python3 -m pip install --quiet --break-system-packages fonttools \
             || python3 -m pip install --quiet fonttools
           python3 -c "import fontTools; print('fontTools', fontTools.version)"
